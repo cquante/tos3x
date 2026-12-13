@@ -303,6 +303,15 @@ nofpu1:
 		bne.s     noreset
 		moveq.l   #0,d7
 #else
+#if TT060
+/*
+ * PMOVE is a line-F instruction on the 68040/68060.
+ * Catch that with a temporary stack (VBR is already zero),
+ * and switch off the MMU of these CPUs with MOVEC instead.
+ */
+		lea       $7fc,sp
+		move.l    #nommu040,(_lineftrap).w
+#endif
 #if TP_60 /* NO_MMU_RESET */
 		lea    _main(pc),a1
 		cmpa.l #$e00000,a1
@@ -316,6 +325,18 @@ nofpu1:
 nommur:
         TO_TTR0(zero)        /* first we initialise the TTRs (ACRs on a 68ec030) */
         TO_TTR1(zero)
+#if TT060
+		bra.s     nommu030
+nommu040:
+		moveq.l   #0,d0
+		D0_TC                /* disable translation on 68040/68060 */
+		D0_ITT0
+		D0_ITT1
+		D0_DTT0
+		D0_DTT1
+		CINVA_BC             /* invalidate both caches */
+nommu030:
+#endif
 #endif
 #endif
 
@@ -331,7 +352,13 @@ nommur:
 		dcb.b 12,-1
 #else
 #if (TOSVERSION >= 0x306)
+#if TT060
+		move.l    #nofpu0,(_lineftrap).w /* 68LC040/68LC060 have no FPU */
+#endif
         FRESTORE(zero)
+#if TT060
+nofpu0:
+#endif
 #endif
         btst      #0,(scu_gp1).w			/* memconfig valid? */
         beq.s     noreset
@@ -1221,9 +1248,21 @@ setcpu:
         D0_CACR
         CACR_D0
         bclr      #9,d0
+#if TT060
+        beq.s     cpu040        /* bit 9 not kept: 68020, 68040 or 68060 */
+#else
         beq.s     cpuexit
+#endif
         moveq.l   #30,d1        /* assume 68030 */
         D0_CACR
+#if TT060
+        bra.s     cpuexit
+cpu040:
+        ITT0_Dn(0)              /* movec itt0,d0: illegal on 68020 */
+        moveq.l   #40,d1        /* assume 68040 */
+        PCR_D0                  /* movec pcr,d0: illegal on 68040 */
+        moveq.l   #60,d1        /* 68060 */
+#endif
 cpuexit:
         movea.l   a1,a7         /* restore SP */
         move.l    a3,(a2)       /* save illegal instruction vector */
@@ -1442,7 +1481,21 @@ nofpu:		swap      d1
 #else
         FP0_D0
 #endif
+#if TT060
+/* the 68040 and 68060 have their FPU inside, see the _CPU cookie */
+        move.l    #$00020000,d0                /* 6888x present */
+        cmpi.w    #40,cookies+6
+        bne.s     fpuno040
+        move.l    #$00080000,d0                /* 68040 internal FPU */
+fpuno040:
+        cmpi.w    #60,cookies+6
+        bne.s     fpuno060
+        move.l    #$00100000,d0                /* 68060 internal FPU */
+fpuno060:
+        move.l    d0,(a0)+
+#else
         move.l    #$00020000,(a0)+             /* 6888x present */
+#endif
 #endif
         bra.s     fpudone
 nofpu:

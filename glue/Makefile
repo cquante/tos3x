@@ -9,7 +9,9 @@ all:: $(IMG)
 include $(top_srcdir)/config.mak
 -include $(top_srcdir)/common/sections.mak
 
-HADES_0_IMG = tos$(TOSVERSION)$(COUNTRY).img
+HADES_0_IMG = $(TT060_$(TT060)_IMG)
+TT060_0_IMG = tos$(TOSVERSION)$(COUNTRY).img
+TT060_1_IMG = tt060$(COUNTRY).img
 HADES_1_IMG = hades$(COUNTRY).img
 IMG = $(HADES_$(HADES)_IMG)
 

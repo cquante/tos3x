@@ -54,6 +54,14 @@ HADES_XBIOS=49000
 #
 MEDUSA=0
 
+#
+# Set this to 1 to build a TOS 3.06 that also runs on a TT with a
+# 68040 or 68060 CPU (for example the atari-tt machine of QEMU).
+# Only valid for TOSVERSION 3.06. The ROM still runs on a 68030.
+# Such a ROM cannot be binary exact, so this implies BINEXACT=0.
+#
+TT060=0
+
 -include $(top_srcdir)/localcnf.mak
 
 #
@@ -75,6 +83,11 @@ $(top_srcdir)/common/config.h: $(top_srcdir)/config.mak ${MAKEFILE}
 	$(AM_V_at)echo '#define HADES $(HADES)' >> $@
 	$(AM_V_at)echo '#define HADES_XBIOS $$$(HADES_XBIOS)' >> $@
 	$(AM_V_at)echo '#define MEDUSA $(MEDUSA)' >> $@
+	$(AM_V_at)echo '#define TT060 $(TT060)' >> $@
+	$(AM_V_at)echo '#if TT060' >> $@
+	$(AM_V_at)echo '# undef BINEXACT' >> $@
+	$(AM_V_at)echo '# define BINEXACT 0' >> $@
+	$(AM_V_at)echo '#endif' >> $@
 	$(AM_V_at)echo '#define CT2 0' >> $@
 	$(AM_V_at)echo '#include "ctrycode.h"' >> $@
 	$(AM_V_at)echo '#if !BINEXACT' >> $@

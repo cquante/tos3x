@@ -9,7 +9,7 @@ all::
 
 include $(top_srcdir)/config.mak
 
-FLAGSTOPASS = COUNTRY=$(COUNTRY) TOSVERSION=$(TOSVERSION) HADES=$(HADES) MEDUSA=$(MEDUSA)
+FLAGSTOPASS = COUNTRY=$(COUNTRY) TOSVERSION=$(TOSVERSION) HADES=$(HADES) MEDUSA=$(MEDUSA) TT060=$(TT060)
 
 all clean distclean dist check::
 	$(MAKE) -C common $(FLAGSTOPASS) $@

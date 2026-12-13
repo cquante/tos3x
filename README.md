@@ -238,3 +238,32 @@ image, where parts of the ROM are moved by a language dependent offset
 building binary exact. Without an original image it cannot be verified
 whether the original process would have produced the same result for
 the other languages.
+
+# TT060 ROMs
+
+A TOS 3.06 that also runs on a TT with a 68040 or 68060 CPU can be
+built by using
+
+  make TOSVERSION=306 COUNTRY=de TT060=1
+
+This builds a tt060de.img image in the glue directory. The same image
+still runs on a 68030. It was tested with the atari-tt machine of QEMU
+with 68030, 68040 and 68060. Such an image cannot be binary exact, so
+TT060=1 implies BINEXACT=0.
+
+Changes compared to the original TOS 3.06:
+
+- At reset and on a cold boot, the MMU of a 68040/68060 is switched off
+  with MOVEC (PMOVE is a line-F instruction on these CPUs).
+- The CPU detection knows the 68040 and 68060 (_CPU cookie 40 and 60),
+  and the _FPU cookie reports their internal FPU ($00080000 and
+  $00100000).
+- The 68030 PMMU tree is only set up on a 68030.
+- MOVEP, which the 68060 does not implement, is replaced by single
+  byte moves.
+
+Not done yet: on a 68040/68060 the caches stay switched off, so DMA
+needs no cache handling. Enabling them needs cache maintenance around
+DMA. The 68060 support packages (for FPU and integer instructions that
+the 68060 lacks) are not installed, so user programs that use such
+instructions will crash on a 68060.

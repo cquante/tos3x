@@ -724,18 +724,37 @@ soundir8:
 initmfp:
         lea.l     ABSW2(MFP_REGS),a0            /* init mfp address pointer */
         moveq.l   #0,d0
+#if TT060
+/* the 68060 has no MOVEP */
+        moveq.l   #0,d1
+mfpclr1:
+        move.b    d0,0(a0,d1.w)                 /* clear gpip thru vr */
+        addq.w    #2,d1
+        cmp.w     #24,d1
+        bne.s     mfpclr1
+#else
         movep.l   d0,0(a0)                      /* clear gpip thru iera */
         movep.l   d0,8(a0)                      /* clear ierb thru isra */
         movep.l   d0,16(a0)                     /* clear isrb thru vr */
+#endif
         move.b    #$48,MFP_VR-MFP_REGS(a0)      /* set mfp autovector to $100 and s-bit */
         bset      #2,MFP_AER-MFP_REGS(a0)       /* set cts to low to high transition */
 
 #if TTMFP_SUPPORT
         lea.l     ABSW(TTMFP_REGS),a0
         moveq.l   #0,d0
+#if TT060
+        moveq.l   #0,d1
+mfpclr2:
+        move.b    d0,0(a0,d1.w)                 /* clear gpip thru vr */
+        addq.w    #2,d1
+        cmp.w     #24,d1
+        bne.s     mfpclr2
+#else
         movep.l   d0,0(a0)                      /* clear gpip thru iera */
         movep.l   d0,8(a0)                      /* clear ierb thru isrb */
         movep.l   d0,16(a0)                     /* clear isrb thru vr */
+#endif
         move.b    #$58,MFP_VR-MFP_REGS(a0)      /* set mfp autovector to $140 and s-bit */
 #endif
 
@@ -774,13 +793,27 @@ initmfp:
 #else
         move.l    #$00880101,d0
 #endif
+#if TT060
+        move.b    #$00,MFP_SCR-MFP_REGS(a0)     /* same as movep.l d0 */
+        move.b    #$88,MFP_UCR-MFP_REGS(a0)
+        move.b    #$01,MFP_RSR-MFP_REGS(a0)
+        move.b    #$05,MFP_TSR-MFP_REGS(a0)
+#else
         movep.l   d0,MFP_SCR-MFP_REGS(a0)
+#endif
 #if TTMFP_SUPPORT
 /* now init the 3 rs232 chip registers in mfp #2 */
         lea.l     ABSW(TTMFP_REGS),a0
         move.l    #$00880105,d0
         /* BUG: that will enable the transmitter before baudrate has been set */
+#if TT060
+        move.b    #$00,MFP_SCR-MFP_REGS(a0)     /* inits scr,ucr,rsr,tsr */
+        move.b    #$88,MFP_UCR-MFP_REGS(a0)
+        move.b    #$01,MFP_RSR-MFP_REGS(a0)
+        move.b    #$05,MFP_TSR-MFP_REGS(a0)
+#else
         movep.l   d0,MFP_SCR-MFP_REGS(a0)       /* inits scr,ucr,rsr,tsr */
+#endif
         move.b    #$01,ABSW(MFP_TCDCR+(TTMFP_REGS-MFP_REGS)) /* timer c+d control register: delay 1:4 */
         move.b    #$02,ABSW(MFP_TDDR+(TTMFP_REGS-MFP_REGS))  /* timer d data register */
         move.b    #$01,ABSW(mdm3iorec+baudrate)   /* baudrate = 9600 */
@@ -1623,7 +1656,17 @@ rs6conf2:
 /*
  *      first we grab the old ucs,rsr,tsr,scr contents
  */
+#if TT060
+        move.b    MFP_UCR-MFP_REGS(mfpareg),d7  /* same as movep.l */
+        lsl.l     #8,d7
+        move.b    MFP_RSR-MFP_REGS(mfpareg),d7
+        lsl.l     #8,d7
+        move.b    MFP_TSR-MFP_REGS(mfpareg),d7
+        lsl.l     #8,d7
+        move.b    MFP_UDR-MFP_REGS(mfpareg),d7
+#else
         movep.l   MFP_UCR-MFP_REGS(mfpareg),d7
+#endif
         move.w    6(a7),d0                      /* if -1 then don't change */
         cmp.w     #$0003,d0
         bhi.s     rs6conf6
@@ -3940,9 +3983,25 @@ coldboo0:
 		nop
 		nop
 #else
+#if TT060
+/* PMOVE is a line-F instruction on the 68040/68060 */
+        move.l    #coldb040,ABSW(_lineftrap)
+#endif
         TO_TC(zero2)   /* disable PMMU and address translation */
         TO_TTR0(zero2)
         TO_TTR1(zero2)
+#if TT060
+        bra.s     coldb030
+coldb040:
+        moveq.l   #0,d0
+        D0_TC          /* disable translation on 68040/68060 */
+        D0_ITT0
+        D0_ITT1
+        D0_DTT0
+        D0_DTT1
+        CINVA_BC       /* invalidate both caches */
+coldb030:
+#endif
 #endif
 #endif
 #endif /* MEDUSA */

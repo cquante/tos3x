@@ -43,6 +43,17 @@ initmmu:
 	rts
 	RESERVE_SPACE(initmmu,$e016ec,$e01724)
 #else
+#if TT060
+/*
+ * The tree below is for the PMMU of the 68030. On a 68040/68060,
+ * the first PMOVE is a line-F instruction; there the MMU stays
+ * switched off (TC and the transparent translation registers
+ * were cleared at reset), and the caches stay off, too.
+ */
+        movea.l   (_lineftrap).w,a2     /* save Line-F vector */
+        movea.l   a7,a3                 /* save SP */
+        move.l    #initmmu040,(_lineftrap).w
+#endif
         lea.l     mmutable_ram,a0
         lea.l     mmurom_table,a1
         move.w    #(mmuromend-mmurom_table)/4-1,d0
@@ -68,6 +79,13 @@ nommuinit:
 #if TP_50 /* PAK */
 skipmmuinit:
 	move.l a0,a7
+#endif
+#if TT060
+        bra.s     initmmu030
+initmmu040:
+        movea.l   a3,a7                 /* restore SP */
+initmmu030:
+        move.l    a2,(_lineftrap).w     /* restore Line-F vector */
 #endif
         rts
 #endif

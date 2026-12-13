@@ -24,7 +24,7 @@ all::
 
 include $(top_srcdir)/config.mak
 
-FLAGSTOPASS = COUNTRY=$(COUNTRY) TOSVERSION=$(TOSVERSION) HADES=$(HADES) MEDUSA=$(MEDUSA)
+FLAGSTOPASS = COUNTRY=$(COUNTRY) TOSVERSION=$(TOSVERSION) HADES=$(HADES) MEDUSA=$(MEDUSA) TT060=$(TT060)
 
 dist::
 	rm -rf $(DISTDIR1) $(DISTDIR2)
@@ -66,6 +66,11 @@ checkall::
 		$(MAKE) clean >/dev/null; \
 		echo "BUILD: Hades 306 $$lang (no reference image)"; \
 		$(MAKE) TOSVERSION=306 COUNTRY=$${lang} HADES=1 MEDUSA=0 >/dev/null || exit 1; \
+	done
+	for lang in us de fr es it se sf sg uk; do \
+		$(MAKE) clean >/dev/null; \
+		echo "BUILD: TT060 306 $$lang (not binary exact)"; \
+		$(MAKE) TOSVERSION=306 COUNTRY=$${lang} HADES=0 MEDUSA=0 TT060=1 >/dev/null || exit 1; \
 	done
 	$(MAKE) clean >/dev/null
 	echo "CHECK: Medusa 206 de"

@@ -26,7 +26,11 @@ else
 ifeq ($(MEDUSA),1)
 IMG = medusa$(TOSVERSION)$(COUNTRY).img
 else
+ifeq ($(TT060),1)
+IMG = tt060$(COUNTRY).img
+else
 IMG = tos$(TOSVERSION)$(COUNTRY).img
+endif
 endif
 endif
 
