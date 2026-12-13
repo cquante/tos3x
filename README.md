@@ -1,3 +1,18 @@
+# About this repository
+
+tos3x was created by **Thorsten Otto** (th-otto), who rebuilt the sources of
+Atari TOS 2.06 and 3.06 (and the ST-Book version 2.08) so that they produce
+the original ROM images byte for byte. Thorsten passed away.
+This fork tries to keep his work available and to build on it.
+
+- His original repository: [th-otto/tos3x](https://github.com/th-otto/tos3x)
+- The last state of his master branch is kept as the tag
+  [`th-otto-master`](../../tree/th-otto-master).
+- His work on TOS 1.x is continued in the sister fork
+  [cquante/tos1x](https://github.com/cquante/tos1x).
+
+This fork is kept by Christian (cquante). Contributions are welcome.
+
 # What is this?
 
 These are the sources used to build orginal ROM versions of TOS 2.06/3.06,
