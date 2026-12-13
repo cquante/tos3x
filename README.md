@@ -220,7 +220,21 @@ Hades ROMs can now also be built, by using
 
   make TOSVERSION=306 COUNTRY=uk HADES=1
 
-Only the UK version has been checked against original images,
-but it is expected that other versions work, too (except that the about
-dialog is not patched).
 Above example will build a hadesuk.img image in the glue directory.
+
+The sources reproduce the Hades TOS of 14.04.1998 (bios/hades/tos455.s
+and hadesfix.fil). All languages of 3.06 except pl and cz can be built
+(us, de, fr, es, it, se, sf, sg, uk). The about dialog is patched for
+all of them (desk/rsc/306/hadesXX.rsc).
+
+Only the UK version could be checked against an original image, and
+is binary exact. roms/hadesde.img is an older Hades TOS (13.08.1996),
+so "make check" for COUNTRY=de reports differences; this is expected.
+For the other languages no original image is available.
+
+The original Hades ROMs were made by patching an original TOS 3.06
+image, where parts of the ROM are moved by a language dependent offset
+(lang_dif in tos455.s). Some errors of that process are reproduced when
+building binary exact. Without an original image it cannot be verified
+whether the original process would have produced the same result for
+the other languages.
