@@ -357,8 +357,12 @@ _colors:
  * hades tos patch has a bug in the memory display code, and missed a +lang_dif,
  * thus filling more space than the original routine was.
  * This will overwrite part of this table.
+ * Only languages with a negative lang_dif (-$5a for US/UK, see tos455.s)
+ * are affected; the 45 words are exactly those $5a bytes.
+ * For the other languages lang_dif is 0 or positive, and the table
+ * is left intact.
  */
-#if HADES & BINEXACT & (OS_COUNTRY != CTRY_DE)
+#if HADES & BINEXACT & ((OS_COUNTRY == CTRY_US) | (OS_COUNTRY == CTRY_UK))
 	dcb.w 45,-1
 #else
 *--- 16 standard colors
