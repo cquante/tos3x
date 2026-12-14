@@ -264,6 +264,12 @@ Changes compared to the original TOS 3.06:
 
 Not done yet: on a 68040/68060 the caches stay switched off, so DMA
 needs no cache handling. Enabling them needs cache maintenance around
-DMA. The 68060 support packages (for FPU and integer instructions that
-the 68060 lacks) are not installed, so user programs that use such
-instructions will crash on a 68060.
+DMA. The support packages of Motorola are not installed: the 68040
+lacks some FPU instructions (e.g. FSIN, FCOS, FETOX), the 68060 also
+some integer instructions (64 bit MULU.L/DIVU.L, MOVEP, CAS2, CHK2).
+User programs that use such instructions will crash on these CPUs.
+
+Not tested on real hardware: right after reset, the CPU detection uses
+a temporary stack at $7FC and a Line-F vector in RAM, before TOS has
+configured the memory controller. This works in QEMU; whether ST RAM
+is already usable at that point on a real TT is still to be checked.
