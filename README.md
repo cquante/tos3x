@@ -207,6 +207,10 @@ it yourself:
 - There might be some more hints available on
   http://www.atari-forum.com/viewforum.php?f=16
 
+- When cross-compiling on Linux, `make checkall` builds all versions and
+  languages. Where roms/ has an original image, the result is compared
+  with it; the other configurations are only built.
+
 - Be patient. On a STE, recompiling everything from scratch is reported
   to take ~2h, on a TT ~34 min. A Ramdisk might help, but note that the
   makefiles currently don't support to only put temporary files there.
@@ -221,6 +225,9 @@ Hades ROMs can now also be built, by using
   make TOSVERSION=306 COUNTRY=uk HADES=1
 
 Above example will build a hadesuk.img image in the glue directory.
+When cross-compiling, the Hades build needs the calculator `dc`
+(on Debian/Ubuntu: package `dc`); without it the link step fails with
+"dc: not found".
 
 The sources reproduce the Hades TOS of 14.04.1998 (bios/hades/tos455.s
 and hadesfix.fil). All languages of 3.06 except pl and cz can be built
