@@ -45,34 +45,34 @@ check::
 	for i in $(SUBDIRS); do $(MAKE) --no-print-directory -C $$i $(FLAGSTOPASS) $@; done
 
 checkall::
-	for version in 306 206; do \
-		for lang in us de fr es it se sf sg uk; do \
+	@for spec in "306:us de fr es it se sf sg uk:0:0" \
+	             "206:us de fr es it se sf sg uk:0:0" \
+	             "208:de us fr:0:0" \
+	             "306:uk us de fr es it se sf sg:1:0" \
+	             "206:de:0:1" \
+	             "306:de:0:1"; do \
+		version=`echo "$$spec" | cut -d: -f1`; \
+		langs=`echo "$$spec" | cut -d: -f2`; \
+		hades=`echo "$$spec" | cut -d: -f3`; \
+		medusa=`echo "$$spec" | cut -d: -f4`; \
+		for lang in $$langs; do \
+			if test $$hades = 1; then img=hades$$lang.img; name="Hades $$version $$lang"; \
+			elif test $$medusa = 1; then img=medusa$$version$$lang.img; name="Medusa $$version $$lang"; \
+			else img=tos$$version$$lang.img; name="$$version $$lang"; fi; \
 			$(MAKE) clean >/dev/null; \
-			echo "CHECK: $$version $$lang"; \
-			$(MAKE) TOSVERSION=$${version} COUNTRY=$${lang} HADES=0 MEDUSA=0 check >/dev/null || exit 1; \
+			if test -f roms/$$img -a $$img != hadesde.img; then \
+				echo "CHECK: $$name"; \
+				$(MAKE) TOSVERSION=$$version COUNTRY=$$lang HADES=$$hades MEDUSA=$$medusa check >/dev/null || exit 1; \
+			else \
+				if test $$img = hadesde.img; then \
+					echo "BUILD: $$name (roms/hadesde.img is an older Hades TOS)"; \
+				else \
+					echo "BUILD: $$name (no reference image in roms/)"; \
+				fi; \
+				$(MAKE) TOSVERSION=$$version COUNTRY=$$lang HADES=$$hades MEDUSA=$$medusa >/dev/null || exit 1; \
+			fi; \
 		done; \
-	done
-	for version in 208; do \
-		for lang in de us fr; do \
-			$(MAKE) clean >/dev/null; \
-			echo "CHECK: $$version $$lang"; \
-			$(MAKE) TOSVERSION=$${version} COUNTRY=$${lang} HADES=0 MEDUSA=0 check >/dev/null || exit 1; \
-		done; \
-	done
-	$(MAKE) clean >/dev/null
-	echo "CHECK: Hades 306 uk"
-	$(MAKE) TOSVERSION=306 COUNTRY=uk HADES=1 MEDUSA=0 check >/dev/null
-	for lang in us de fr es it se sf sg; do \
-		$(MAKE) clean >/dev/null; \
-		echo "BUILD: Hades 306 $$lang (no reference image)"; \
-		$(MAKE) TOSVERSION=306 COUNTRY=$${lang} HADES=1 MEDUSA=0 >/dev/null || exit 1; \
-	done
-	$(MAKE) clean >/dev/null
-	echo "CHECK: Medusa 206 de"
-	$(MAKE) TOSVERSION=206 COUNTRY=de HADES=0 MEDUSA=1 check >/dev/null
-	$(MAKE) clean >/dev/null
-	echo "CHECK: Medusa 306 de"
-	$(MAKE) TOSVERSION=306 COUNTRY=de HADES=0 MEDUSA=1 check >/dev/null
+	done; \
 	$(MAKE) clean >/dev/null
 
 rsync::
