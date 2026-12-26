@@ -750,6 +750,19 @@
 #endif
 
 /*
+ * TP_70: ACSI_COUNT: Fix sector count for ACSI devices
+ *
+ * DMAread and DMAwrite of TOS 3.0x set the DMA sector counter
+ * to 4 times the number of sectors. Only 8 bits of that counter are
+ * used, so transfers of 64-85, 128-170 and 192-255 sectors time out.
+ * SCSI devices, and TOS versions that always set the counter to 255,
+ * are not affected.
+ */
+#ifndef TP_70
+#define TP_70 0
+#endif
+
+/*
  * TP_WINX: WINX 2.2 patch
  */
 #ifndef TP_WINX

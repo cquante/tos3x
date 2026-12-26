@@ -541,7 +541,11 @@ setacnt:
 #if (TOSVERSION >= 0x300) & (TOSVERSION < 0x400)
         move.l    d1,-(a7)
         lsr.l     #8,d1
-        add.l     d1,d1
+#if TP_70 /* ACSI_COUNT */
+        lsr.l     #1,d1                     /* d1 = number of sectors */
+#else
+        add.l     d1,d1                     /* BUG: that is 4 times the number of sectors */
+#endif
         move.w    d1,(a1)
         move.l    (a7)+,d1
 #else
